@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Build-Up : Quest & Resume</title>
+    <style>
+      /* [1. Reset & Variables] */
+      :root {
+        --bg-app: #f0f2f5;
+        --white: #ffffff;
+        --text-main: #111111;
+        --text-sub: #767676;
+        --brand-samsung: #1428a0; /* Samsung Blue */
+        --brand-accent: #3182f6; /* Active Blue */
+        --success: #00c853;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+        --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+
+      body {
+        background-color: #000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+      }
+
+      /* [2. Mobile Frame] */
+      #app-frame {
+        width: 100%;
+        max-width: 400px;
+        height: 100vh;
+        max-height: 850px;
+        background-color: var(--bg-app);
+        position: relative;
+        overflow: hidden;
+        /* border-radius: 40px; */
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 0 0 10px #222; /* Bezel */
+      }
+
+      /* Header */
+      header {
+        padding: 60px 24px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1.1;
+      }
+      .sub-title {
+        font-size: 14px;
+        color: var(--text-sub);
+        margin-top: 5px;
+      }
+      .profile-pic {
+        width: 40px;
+        height: 40px;
+        background: #ddd;
+        border-radius: 50%;
+        overflow: hidden;
+      }
+      .profile-pic img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* Scroll Area */
+      #content-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 20px 40px;
+      }
+      #content-scroll::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* [3. Resume Widget (Target)] */
+      .resume-card {
+        background: #fff;
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 24px;
+        transition: transform 0.3s var(--ease-spring);
+      }
+      .resume-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .resume-title {
+        font-size: 18px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .resume-badge {
+        background: #e8f3ff;
+        color: var(--brand-accent);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .skill-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .skill-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: #fafafa;
+        border-radius: 14px;
+        border: 1px solid #eee;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-main);
+        transition: all 0.3s;
+      }
+      .skill-item .date {
+        font-size: 12px;
+        color: #aaa;
+      }
+
+      /* New Item Animation */
+      .skill-item.new-entry {
+        background: linear-gradient(90deg, #e3f2fd, #fff);
+        border-color: var(--brand-accent);
+        animation: slideIn 0.6s var(--ease-spring);
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      /* [4. Quest Widget (Source)] */
+      .quest-widget {
+        position: relative;
+        width: 100%;
+        height: 160px;
+        background: #fff;
+        border-radius: 24px;
+        margin-bottom: 20px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.4s var(--ease-smooth);
+        transform-origin: center;
+      }
+
+      /* Thumbnail State */
+      .quest-thumb {
+        padding: 24px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .brand-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .brand-logo {
+        font-weight: 900;
+        font-size: 20px;
+        color: var(--brand-samsung);
+        letter-spacing: -0.5px;
+      }
+      .quest-status {
+        font-size: 12px;
+        font-weight: 600;
+        color: #999;
+        background: #f5f5f5;
+        padding: 4px 8px;
+        border-radius: 6px;
+      }
+
+      .quest-info h3 {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .progress-track {
+        width: 100%;
+        height: 6px;
+        background: #eee;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        width: 80%;
+        height: 100%;
+        background: var(--brand-samsung);
+        border-radius: 3px;
+        transition: width 1s ease;
+      }
+
+      /* Expanded State (Full Screen Overlay) */
+      .quest-widget.active {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        z-index: 100;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .quest-detail {
+        opacity: 0;
+        pointer-events: none;
+        padding: 0 24px 40px;
+        flex: 1;
+        overflow-y: auto;
+        transform: translateY(20px);
+        transition: all 0.4s 0.2s;
+      }
+      .quest-widget.active .quest-detail {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+      .quest-widget.active .quest-thumb {
+        display: none;
+      } /* Hide thumb content when active */
+
+      /* Detail Content Styling */
+      .detail-header {
+        padding: 60px 24px 20px;
+        background: var(--white);
+        position: relative;
+      }
+      .close-btn {
+        position: absolute;
+        top: 50px;
+        right: 24px;
+        font-size: 24px;
+        padding: 10px;
+        cursor: pointer;
+        opacity: 0.6;
+      }
+
+      .hero-banner {
+        background: linear-gradient(135deg, #1428a0, #4c6ef5);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      .mission-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+      .mission-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 12px;
+      }
+      .check-circle {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid #ddd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: transparent;
+      }
+      .mission-item.done .check-circle {
+        background: var(--brand-samsung);
+        border-color: var(--brand-samsung);
+        color: white;
+      }
+      .mission-text {
+        font-size: 15px;
+        font-weight: 500;
+        color: #333;
+        flex: 1;
+      }
+
+      .btn-complete {
+        width: 100%;
+        padding: 18px;
+        border-radius: 16px;
+        border: none;
+        background: var(--brand-samsung);
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(20, 40, 160, 0.3);
+        transform: scale(1);
+        transition: transform 0.2s;
+      }
+      .btn-complete:active {
+        transform: scale(0.96);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app-frame">
+      <header>
+        <div>
+          <h1>안녕하세요, 유빈님</h1>
+          <div class="sub-title">오늘의 WAKE STEP</div>
+        </div>
+        <div class="profile-pic">
+          <img
+            src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+            alt="User"
+          />
+        </div>
+      </header>
+
+      <div id="content-scroll">
+        <div class="resume-card" id="resumeCard">
+          <div class="resume-header">
+            <div class="resume-title">📄 My Resume</div>
+            <div class="resume-badge">Total 3</div>
+          </div>
+          <div class="skill-list" id="skillList">
+            <div class="skill-item">
+              <span>정보처리기사 자격증</span>
+              <span class="date">2023.08</span>
+            </div>
+            <div class="skill-item">
+              <span>TOEIC 850점</span>
+              <span class="date">2023.12</span>
+            </div>
+            <div class="skill-item">
+              <span>React 프로젝트 배포 경험</span>
+              <span class="date">2024.01</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="quest-widget" id="questWidget" onclick="toggleWidget(this)">
+          <div class="quest-thumb">
+            <div class="brand-row">
+              <div class="brand-logo">SAMSUNG</div>
+              <div class="quest-status">진행중</div>
+            </div>
+            <div class="quest-info">
+              <h3>SW 역량 테스트 : 알고리즘</h3>
+              <div style="font-size: 13px; color: #888; margin-bottom: 10px">
+                수료 시 서류 전형 가산점 부여
+              </div>
+              <div class="progress-track">
+                <div class="progress-bar" style="width: 80%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quest-detail">
+            <div class="detail-header">
+              <div
+                class="close-btn"
+                onclick="
+                  event.stopPropagation();
+                  toggleWidget(document.getElementById('questWidget'));
+                "
+              >
+                ✕
+              </div>
+              <div class="brand-logo" style="margin-bottom: 10px">SAMSUNG</div>
+              <h2 style="font-size: 24px">
+                SW 알고리즘 역량<br />마스터 클래스
+              </h2>
+            </div>
+
+            <div style="padding: 0 24px">
+              <div class="hero-banner">
+                <div style="font-size: 40px; margin-bottom: 10px">🏆</div>
+                <div style="font-weight: bold">최종 테스트만 남았습니다!</div>
+                <div style="font-size: 13px; opacity: 0.8; margin-top: 5px">
+                  현재 상위 5% 달성 중
+                </div>
+              </div>
+
+              <h4 style="margin-bottom: 15px; color: #555">커리큘럼 진행도</h4>
+              <div class="mission-list">
+                <div class="mission-item done">
+                  <div class="check-circle">✓</div>
+                  <div class="mission-text">기초 자료구조 (Stack/Queue)</div>
+                </div>
+                <div class="mission-item done">
+                  <div class="check-circle">✓</div>
+                  <div class="mission-text">완전 탐색 (DFS/BFS)</div>
+                </div>
+                <div class="mission-item done">
+                  <div class="check-circle">✓</div>
+                  <div class="mission-text">동적 계획법 (DP) 기초</div>
+                </div>
+                <div
+                  class="mission-item"
+                  style="
+                    border: 1px solid var(--brand-samsung);
+                    background: white;
+                  "
+                >
+                  <div
+                    class="check-circle"
+                    style="border-color: var(--brand-samsung)"
+                  ></div>
+                  <div class="mission-text" style="font-weight: bold">
+                    [Final] 삼성 기출 모의고사
+                  </div>
+                  <span
+                    style="
+                      font-size: 11px;
+                      color: var(--brand-samsung);
+                      font-weight: bold;
+                    "
+                    >NOW</span
+                  >
+                </div>
+              </div>
+
+              <button class="btn-complete" onclick="completeQuest(event)">
+                테스트 완료 및 수료증 발급
+              </button>
+              <p
+                style="
+                  text-align: center;
+                  font-size: 12px;
+                  color: #999;
+                  margin-top: 15px;
+                "
+              >
+                완료 버튼을 누르면 이력서에 자동 반영됩니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 1. 위젯 확장/축소 토글 함수
+      function toggleWidget(element) {
+        // 이미 완료된 위젯이라면 다시 열지 않음 (선택사항)
+        if (element.classList.contains('completed')) return;
+
+        element.classList.toggle('active');
+
+        // 썸네일과 디테일 뷰 교차 제어
+        const thumb = element.querySelector('.quest-thumb');
+        const detail = element.querySelector('.quest-detail');
+
+        if (element.classList.contains('active')) {
+          // 확장 시: 썸네일 숨김 처리
+          thumb.style.opacity = '0';
+          setTimeout(() => (thumb.style.display = 'none'), 200);
+        } else {
+          // 축소 시: 썸네일 다시 표시
+          thumb.style.display = 'flex';
+          setTimeout(() => (thumb.style.opacity = '1'), 50);
+
+          // 스크롤 초기화
+          detail.scrollTo(0, 0);
+        }
+      }
+
+      // 2. 퀘스트 완료 및 이력서 반영 로직
+      function completeQuest(event) {
+        event.stopPropagation(); // 부모 클릭 이벤트 방지
+
+        if (!confirm('최종 테스트를 제출하고 수료증을 발급받으시겠습니까?'))
+          return;
+
+        const widget = document.getElementById('questWidget');
+        const resumeCard = document.getElementById('resumeCard');
+        const skillList = document.getElementById('skillList');
+
+        // [Step 1] 위젯 닫기
+        toggleWidget(widget);
+
+        // [Step 2] 시각적 피드백 (스크롤 이동)
+        setTimeout(() => {
+          document.getElementById('content-scroll').scrollTo({
+            top: 0,
+            behavior: 'smooth',
+          });
+        }, 300);
+
+        // [Step 3] 데이터 처리 및 이력서 업데이트 (지연 효과)
+        setTimeout(() => {
+          // 1. 이력서 리스트에 새 항목 추가
+          const newItem = document.createElement('div');
+          newItem.className = 'skill-item new-entry';
+
+          // 오늘 날짜 포맷팅
+          const today = new Date();
+          const dateString = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+          newItem.innerHTML = `
+                    <span style="display:flex; align-items:center; gap:5px;">
+                        <span style="color:#1428A0;">🏆</span> 삼성 SW 알고리즘 Pro 수료
+                    </span>
+                    <span class="date">${dateString}</span>
+                `;
+
+          // 리스트 최상단에 추가
+          skillList.insertBefore(newItem, skillList.firstChild);
+
+          // 2. 이력서 카드 강조 효과 (Scale Up/Down)
+          resumeCard.style.transform = 'scale(1.05)';
+          setTimeout(() => (resumeCard.style.transform = 'scale(1)'), 300);
+
+          // 3. 뱃지 카운트 업데이트
+          document.querySelector('.resume-badge').innerText = 'Total 4';
+
+          // 4. 완료된 위젯 스타일 변경 (옵션)
+          const thumbTitle = widget.querySelector('.quest-thumb h3');
+          thumbTitle.innerText = '🎉 수료 완료: 삼성 SW 알고리즘';
+          widget.querySelector('.progress-bar').style.width = '100%';
+          widget.querySelector('.progress-bar').style.background = '#00C853';
+          widget.querySelector('.quest-status').innerText = '수료함';
+          widget.querySelector('.quest-status').style.color = '#00C853';
+          widget.classList.add('completed'); // 재클릭 방지용 클래스
+        }, 800); // 위젯이 닫히고 난 뒤 실행
+      }
+    </script>
+  </body>
+</html>
